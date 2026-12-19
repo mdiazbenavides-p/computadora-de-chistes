@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chistes Web que Habla</title>
+  <style>
+    :root {
+      --bg-1: #0b1020;
+      --bg-2: #161d38;
+      --card: rgba(23, 31, 58, 0.88);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --accent: #7c5cff;
+      --accent-2: #00d4ff;
+      --user-bg: linear-gradient(135deg, #6d4aff, #4f46e5);
+      --pc-bg: rgba(255, 255, 255, 0.08);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(124, 92, 255, 0.35), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(0, 212, 255, 0.25), transparent 40%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(90deg, rgba(124, 92, 255, 0.18), rgba(0, 212, 255, 0.12));
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 8px 24px rgba(0, 212, 255, 0.28);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+    }
+
+    .status-pill.listening .dot {
+      background: var(--warn);
+      box-shadow: 0 0 12px var(--warn);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.6; }
+    }
+
+    .chat {
+      height: 340px;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 11px 15px;
+      border-radius: 16px;
+      line-height: 1.45;
+      font-size: 14.5px;
+      animation: pop 0.18s ease-out;
+    }
+
+    @keyframes pop {
+      from { transform: translateY(6px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-bg);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.pc {
+      align-self: flex-start;
+      background: var(--pc-bg);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .who {
+      display: block;
+      font-size: 11px;
+      opacity: 0.78;
+      margin-bottom: 3px;
+      font-weight: 600;
+    }
+
+    .controls {
+      padding: 14px 20px 18px;
+      border-top: 1px solid var(--border);
+      background: rgba(10, 14, 30, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 14.5px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15);
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:active:not(:disabled) { transform: translateY(0); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-send { background: linear-gradient(135deg, var(--accent), #5b6cff); }
+    .btn-joke { background: linear-gradient(135deg, #ec4899, #8b5cf6); }
+    .btn-mic  { background: linear-gradient(135deg, #06b6d4, #2563eb); }
+    .btn-clear {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .left-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .rate-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="title-wrap">
+        <div class="avatar">🤖</div>
+        <div>
+          <h1>Computadora que Habla</h1>
+          <p class="subtitle">Escribe, pide un chiste o habla por micrófono</p>
+        </div>
+      </div>
+      <div id="statusPill" class="status-pill">
+        <span class="dot"></span>
+        <span id="statusText">Listo</span>
+      </div>
+    </header>
+
+    <section id="chat" class="chat" aria-live="polite"></section>
+
+    <section class="controls">
+      <div class="input-row">
+        <input id="entrada" type="text" placeholder="Escribe un mensaje o 'chiste'..." />
+        <button id="btnEnviar" class="btn-send">Enviar</button>
+      </div>
+
+      <div class="actions-row">
+        <div class="left-actions">
+          <button id="btnChiste" class="btn-joke">😂 Chiste</button>
+          <button id="btnMicro" class="btn-mic">🎙️ Micrófono</button>
+          <button id="btnLimpiar" class="btn-clear">Limpiar</button>
+        </div>
+
+        <label class="rate-box">
+          Velocidad
+          <input id="velocidad" type="range" min="0.7" max="1.4" step="0.1" value="1.0" />
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CHISTES_LOCALES = [
+      "¿Qué le dice un bit al otro? Nos vemos en el bus.",
+      "¿Por qué el programador se cayó de la escalera? Porque perdió el control de excepciones.",
+      "¿Cuál es el colmo de un teclado? Tener espacio y no saber usarlo.",
+      "¿Qué hace una computadora en la playa? Navega en la red.",
+      "¿Cuántos programadores hacen falta para cambiar un foco? Ninguno, es problema de hardware."
+    ];
+
+    const chat = document.getElementById("chat");
+    const entrada = document.getElementById("entrada");
+    const statusPill = document.getElementById("statusPill");
+    const statusText = document.getElementById("statusText");
+    const velocidadInput = document.getElementById("velocidad");
+
+    function setEstado(texto, escuchando = false) {
+      statusText.textContent = texto;
+      statusPill.classList.toggle("listening", escuchando);
+    }
+
+    function agregarMensaje(quien, texto, tipo) {
+      const div = document.createElement("div");
+      div.className = `msg ${tipo}`;
+      div.innerHTML = `<span class="who">${quien}</span>${texto}`;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function hablar(texto) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(texto);
+      u.lang = "es-ES";
+      u.rate = parseFloat(velocidadInput.value) || 1.0;
+      window.speechSynthesis.speak(u);
+    }
+
+    async function obtenerChiste() {
+      try {
+        const res = await fetch("/chiste", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.chiste) return data.chiste;
+        }
+      } catch (_) {}
+      return CHISTES_LOCALES[Math.floor(Math.random() * CHISTES_LOCALES.length)];
+    }
+
+    async function decirChiste() {
+      setEstado("Buscando chiste...");
+      const chiste = await obtenerChiste();
+      agregarMensaje("PC", chiste, "pc");
+      hablar(chiste);
+      setEstado("Listo");
+    }
+
+    function procesarTexto(texto) {
+      const limpio = texto.trim();
+      if (!limpio) return;
+      agregarMensaje("Tú", limpio, "user");
+
+      if (limpio.toLowerCase().includes("chiste")) {
+        decirChiste();
+      } else {
+        agregarMensaje("PC", limpio, "pc");
+        hablar(limpio);
+      }
+    }
+
+    document.getElementById("btnEnviar").addEventListener("click", () => {
+      procesarTexto(entrada.value);
+      entrada.value = "";
+      entrada.focus();
+    });
+
+    entrada.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("btnEnviar").click();
+    });
+
+    document.getElementById("btnChiste").addEventListener("click", decirChiste);
+
+    document.getElementById("btnLimpiar").addEventListener("click", () => {
+      chat.innerHTML = "";
+      agregarMensaje("PC", "Chat limpio. ¿Listo para otro chiste?", "pc");
+    });
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const btnMicro = document.getElementById("btnMicro");
+
+    if (!SpeechRec) {
+      btnMicro.disabled = true;
+      setEstado("Sin soporte de voz");
+    } else {
+      const rec = new SpeechRec();
+      rec.lang = "es-ES";
+      rec.interimResults = false;
+
+      btnMicro.addEventListener("click", () => {
+        setEstado("Escuchando...", true);
+        rec.start();
+      });
+
+      rec.onresult = (event) => {
+        const texto = event.results[0][0].transcript;
+        procesarTexto(texto);
+      };
+
+      rec.onerror = (e) => {
+        setEstado(`Error: ${e.error}`);
+        agregarMensaje("Sistema", `No se pudo usar el micrófono (${e.error}).`, "pc");
+      };
+
+      rec.onend = () => {
+        setEstado("Listo", false);
+      };
+    }
+
+    agregarMensaje("PC", "¡Hola! Escribe algo, pulsa Chiste o habla por micrófono.", "pc");
+  </script>
+</body>
+</html>
